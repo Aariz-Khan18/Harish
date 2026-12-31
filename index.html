@@ -38,6 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Allura&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
 <style>
 :root{
@@ -127,7 +128,11 @@ body.lang-ur .offline-rsvp-note,
 body.lang-ur .pwa-install,
 body.lang-ur .modal-box h3,
 body.lang-ur .modal-box p,
-body.lang-ur #loader p{
+body.lang-ur #loader p,
+body.lang-ur .weather-loc,
+body.lang-ur .weather-desc,
+body.lang-ur .weather-stat-lbl,
+body.lang-ur .weather-updated{
   font-family:var(--font-urdu) !important;
   letter-spacing:0 !important;
   text-transform:none !important;
@@ -180,7 +185,11 @@ body.lang-hi .offline-rsvp-note,
 body.lang-hi .pwa-install,
 body.lang-hi .modal-box h3,
 body.lang-hi .modal-box p,
-body.lang-hi #loader p{
+body.lang-hi #loader p,
+body.lang-hi .weather-loc,
+body.lang-hi .weather-desc,
+body.lang-hi .weather-stat-lbl,
+body.lang-hi .weather-updated{
   font-family:var(--font-hindi) !important;
   letter-spacing:0 !important;
   text-transform:none !important;
@@ -449,6 +458,9 @@ h1.name{font-family:var(--font-script);font-weight:400;font-size:clamp(44px,13vw
   border:1px solid hsl(15 38% 48% / .5);box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
 .fab .ic{width:17px;height:17px}
 #sound{top:16px;right:16px}
+#downloadPngFab{top:66px;right:16px;transition:transform .2s,opacity .2s}
+#downloadPngFab:hover{transform:scale(1.05)}
+#downloadPngFab:disabled{opacity:.6;cursor:wait}
 #autoscroll{top:16px;left:16px}
 
 .lang-bar{position:fixed;bottom:16px;left:16px;z-index:60;display:flex;align-items:center;gap:4px;
@@ -557,6 +569,14 @@ h2{font-family:var(--font-calligraphy);font-weight:700;font-size:clamp(30px,8vw,
   background:var(--primary);color:var(--primary-fg);
   box-shadow:0 12px 30px -12px rgba(0,0,0,.5);text-decoration:none;transition:transform .2s}
 .save-date:hover{transform:translateY(-1px)}
+.save-date:disabled{opacity:.65;cursor:wait;transform:none}
+.action-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+.action-row .save-date{margin-top:0}
+.save-date.btn-outline{
+  background:var(--background);color:var(--primary);
+  border:1.5px solid hsl(15 38% 38% / .48);
+  box-shadow:0 10px 24px -16px rgba(57,41,34,.45);
+}
 
 /* ---------- countdown ---------- */
 .count-wrap{position:relative}
@@ -668,6 +688,73 @@ body.lang-ur .tl-node{left:auto;right:-26px}
 .corner.bl{bottom:14px;left:14px;transform:scaleY(-1)}
 .corner.br{bottom:14px;right:14px;transform:scale(-1)}
 
+/* ---------- Current Weather Tool (Auto-Updating Live Venue Weather) ---------- */
+.weather-card{
+  max-width:42rem;margin:0 auto 24px;padding:18px 20px;border-radius:14px;
+  background:linear-gradient(135deg,#fbf4ee,#f3e2d7);
+  border:1px solid rgba(184,122,94,.48);
+  box-shadow:0 16px 34px -26px rgba(57,41,34,.58);
+  text-align:start;
+}
+.weather-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid hsl(15 38% 38% / .16);
+}
+.weather-loc{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);
+}
+.weather-live-dot{
+  width:7px;height:7px;border-radius:50%;background:#4a8f5c;
+  box-shadow:0 0 0 3px rgba(74,143,92,.22);display:inline-block;
+  animation:weatherLivePulse 2.2s ease-in-out infinite;
+}
+@keyframes weatherLivePulse{
+  0%,100%{box-shadow:0 0 0 2px rgba(74,143,92,.25)}
+  50%{box-shadow:0 0 0 6px rgba(74,143,92,.06)}
+}
+.weather-refresh{
+  width:32px;height:32px;border-radius:999px;display:grid;place-items:center;
+  color:var(--primary);background:hsl(15 38% 38% / .09);
+  border:1px solid hsl(15 38% 38% / .2);transition:transform .25s,background .2s;
+}
+.weather-refresh:hover{background:hsl(15 38% 38% / .16)}
+.weather-refresh.spin svg{animation:haloSpin .8s linear infinite}
+.weather-main{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.weather-primary{display:flex;align-items:center;gap:14px}
+.weather-icon-box{
+  width:54px;height:54px;border-radius:14px;display:grid;place-items:center;
+  background:rgba(255,250,245,.82);border:1px solid rgba(201,150,107,.45);
+  color:var(--primary);flex:none;
+}
+.weather-icon-box .ic{width:28px;height:28px}
+.weather-temp{
+  font-family:var(--font-display);font-size:34px;font-weight:700;line-height:1;
+  color:var(--ink);font-variant-numeric:tabular-nums;margin:0;direction:ltr;display:inline-block;
+}
+.weather-desc{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--primary)}
+.weather-stats{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  flex:1;min-width:220px;
+}
+.weather-stat{
+  padding:8px 10px;border-radius:10px;background:rgba(255,250,245,.66);
+  border:1px solid hsl(15 38% 38% / .14);text-align:center;
+}
+.weather-stat-lbl{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:11px;color:var(--muted);margin:0 0 2px;
+}
+.weather-stat-val{
+  font-size:14px;font-weight:700;color:var(--ink);margin:0;
+  font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed;
+}
+.weather-updated{
+  margin:12px 0 0;font-size:12px;color:var(--muted);text-align:end;
+}
+
 /* ---------- rsvp ---------- */
 form.rsvp{max-width:27rem;margin:0 auto;display:flex;flex-direction:column;gap:15px}
 .field{display:flex;flex-direction:column;gap:7px}
@@ -729,6 +816,200 @@ footer .credit a:hover,footer .foot-contact a:hover{opacity:.75}
 .modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .modal-actions .save-date{margin-top:0}
 .btn-ghost{background:transparent;color:var(--primary);border:1px solid hsl(15 38% 38% / .4);box-shadow:none}
+
+/* ---------- Dedicated Single-Page Mobile Card Export (540x960 -> 1080x1920 HD PNG) ---------- */
+.mobile-card-stage{
+  position:fixed;left:-9999px;top:0;width:540px;z-index:-1;pointer-events:none;
+}
+.mcard{
+  position:relative;width:540px;min-height:960px;padding:18px;
+  background:radial-gradient(circle at 50% 18%,#fffaf6 0%,#f7eae0 52%,#ecd7c8 100%);
+  color:#392922;font-family:var(--font-display);overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.mcard-pattern{
+  position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:url("data:image/svg+xml,%3Csvg width='52' height='52' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23b87a5e' fill-opacity='0.065'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.mcard-inner{
+  position:relative;z-index:2;flex:1;display:flex;flex-direction:column;
+  justify-content:space-between;align-items:center;text-align:center;
+  padding:20px 24px 18px;
+  border:2px solid #c9966b;
+  box-shadow:inset 0 0 0 5px rgba(255,250,245,.82),inset 0 0 0 6.5px rgba(184,122,94,.45);
+  background:linear-gradient(180deg,rgba(255,251,247,.72),rgba(250,239,231,.65) 55%,rgba(244,227,215,.78));
+}
+.mcard-corner{
+  position:absolute;width:46px;height:46px;pointer-events:none;z-index:3;
+}
+.mcard-corner.tl{top:4px;left:4px}
+.mcard-corner.tr{top:4px;right:4px;transform:scaleX(-1)}
+.mcard-corner.bl{bottom:4px;left:4px;transform:scaleY(-1)}
+.mcard-corner.br{bottom:4px;right:4px;transform:scale(-1,-1)}
+.mcard-fanoos{
+  position:absolute;top:0;width:34px;height:84px;pointer-events:none;opacity:.38;z-index:2;
+}
+.mcard-fanoos.left{left:18px}
+.mcard-fanoos.right{right:18px;height:72px}
+.mcard-bismillah{
+  font-family:var(--font-arabic);font-size:21px;line-height:1.4;color:#6c3c2e;margin:0;
+}
+.mcard-sub{
+  font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#7e5747;margin:2px 0 3px;
+}
+.mcard-salam{
+  font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#864e3c;margin:0;
+}
+.mcard-couple-ring{
+  width:104px;height:104px;border-radius:50%;margin:8px auto 6px;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 35%,#fffaf5,#efd9c8 72%,#dfc0a9);
+  border:1.5px solid #c9966b;
+  box-shadow:0 8px 20px -10px rgba(57,41,34,.45),0 0 0 4px rgba(201,150,107,.2);
+}
+.mcard-couple-ring img{width:92px;height:92px;display:block}
+.mcard-invite-lead{
+  font-size:12px;line-height:1.42;color:#5a4137;margin:0 auto 4px;max-width:410px;
+}
+.mcard-names-block{width:100%;margin:2px 0}
+.mcard-person{
+  font-family:var(--font-script);font-size:40px;line-height:1.05;color:#864e3c;margin:0;
+}
+.mcard-parents{
+  font-size:11.5px;font-style:italic;color:#6c5247;margin:2px 0 0;
+}
+.mcard-amp{
+  display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0;
+}
+.mcard-amp i{display:block;height:1px;width:54px;background:linear-gradient(90deg,transparent,#c9966b,transparent)}
+.mcard-amp span{font-family:var(--font-script);font-size:24px;line-height:1;color:#b87a5e}
+.mcard-quran{
+  width:100%;padding:8px 14px;margin:6px 0;border-radius:10px;
+  background:rgba(134,78,60,.08);border:1px solid rgba(184,122,94,.34);
+}
+.mcard-quran-ar{font-family:var(--font-arabic);font-size:17px;color:#6e3d2f;margin:0 0 2px;line-height:1.35}
+.mcard-quran-tr{font-size:11.5px;font-style:italic;color:#5d463c;margin:0}
+.mcard-date-banner{
+  width:100%;padding:9px 14px;margin:4px 0 6px;border-radius:999px;
+  background:linear-gradient(90deg,#7c4636,#965743,#7c4636);
+  color:#fdf6f1;border:1px solid #e6c3a4;
+  box-shadow:0 8px 18px -12px rgba(57,41,34,.6);
+}
+.mcard-date-main{
+  font-size:13.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0;
+}
+.mcard-date-sub{
+  font-size:10.5px;color:#f6e2d4;margin:1px 0 0;letter-spacing:.06em;
+}
+.mcard-schedule-title{
+  font-family:var(--font-calligraphy);font-size:19px;font-weight:700;color:#864e3c;margin:2px 0 6px;
+}
+.mcard-timeline{
+  width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px;
+}
+.mcard-slot{
+  padding:8px 6px;border-radius:10px;
+  background:rgba(255,250,245,.88);border:1px solid rgba(184,122,94,.36);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.mcard-slot.featured{
+  background:linear-gradient(160deg,#fbf1e8,#f2dfd1);
+  border-color:#b87a5e;box-shadow:0 6px 14px -10px rgba(134,78,60,.5);
+}
+.mcard-slot-time{
+  font-size:11px;font-weight:700;color:#864e3c;letter-spacing:.04em;margin:0 0 2px;
+}
+.mcard-slot-name{
+  font-size:13px;font-weight:700;color:#392922;line-height:1.2;margin:0;
+}
+.mcard-slot-badge{
+  margin-top:3px;font-size:9.5px;font-weight:600;color:#864e3c;
+  background:rgba(134,78,60,.11);padding:1px 7px;border-radius:999px;
+}
+.mcard-venue{
+  width:100%;padding:10px 14px;border-radius:10px;margin-bottom:8px;
+  background:rgba(255,250,245,.78);border:1px solid rgba(184,122,94,.34);
+}
+.mcard-venue-lbl{
+  font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#a0624c;margin:0 0 2px;
+}
+.mcard-venue-name{
+  font-size:17px;font-weight:700;color:#392922;margin:0 0 2px;line-height:1.2;
+}
+.mcard-venue-addr{
+  font-size:11.5px;color:#5e4940;margin:0;line-height:1.38;
+}
+.mcard-foot{
+  width:100%;padding-top:8px;border-top:1px solid rgba(184,122,94,.32);
+}
+.mcard-closing{
+  font-family:var(--font-calligraphy);font-size:18px;color:#864e3c;margin:0 0 4px;line-height:1.25;
+}
+.mcard-contact{
+  font-size:11.5px;font-weight:600;color:#392922;margin:0 0 3px;
+}
+.mcard-contact span.num{direction:ltr;unicode-bidi:embed;display:inline-block;color:#864e3c}
+.mcard-credit{
+  font-size:10px;color:#7a6054;margin:0;
+}
+.mcard-credit b{font-family:var(--font-calligraphy);font-size:13.5px;color:#864e3c}
+
+/* Mobile Card RTL Urdu & Hindi Typography Overrides */
+.mcard.lang-ur,
+.mcard.lang-ur .mcard-sub,
+.mcard.lang-ur .mcard-salam,
+.mcard.lang-ur .mcard-invite-lead,
+.mcard.lang-ur .mcard-person,
+.mcard.lang-ur .mcard-parents,
+.mcard.lang-ur .mcard-quran-tr,
+.mcard.lang-ur .mcard-date-main,
+.mcard.lang-ur .mcard-date-sub,
+.mcard.lang-ur .mcard-schedule-title,
+.mcard.lang-ur .mcard-slot-time,
+.mcard.lang-ur .mcard-slot-name,
+.mcard.lang-ur .mcard-slot-badge,
+.mcard.lang-ur .mcard-venue-lbl,
+.mcard.lang-ur .mcard-venue-name,
+.mcard.lang-ur .mcard-venue-addr,
+.mcard.lang-ur .mcard-closing,
+.mcard.lang-ur .mcard-contact,
+.mcard.lang-ur .mcard-credit,
+.mcard.lang-ur .mcard-credit b{
+  font-family:var(--font-urdu) !important;
+  letter-spacing:0 !important;text-transform:none !important;
+}
+.mcard.lang-ur .mcard-person{font-size:28px;line-height:1.65}
+.mcard.lang-ur .mcard-invite-lead{font-size:12px;line-height:1.85}
+.mcard.lang-ur .mcard-parents{font-size:11px;line-height:1.7}
+.mcard.lang-ur .mcard-closing{font-size:15px;line-height:1.75}
+.mcard.lang-ur .mcard-slot-name{font-size:12px;line-height:1.6}
+
+.mcard.lang-hi,
+.mcard.lang-hi .mcard-sub,
+.mcard.lang-hi .mcard-salam,
+.mcard.lang-hi .mcard-invite-lead,
+.mcard.lang-hi .mcard-person,
+.mcard.lang-hi .mcard-parents,
+.mcard.lang-hi .mcard-quran-tr,
+.mcard.lang-hi .mcard-date-main,
+.mcard.lang-hi .mcard-date-sub,
+.mcard.lang-hi .mcard-schedule-title,
+.mcard.lang-hi .mcard-slot-time,
+.mcard.lang-hi .mcard-slot-name,
+.mcard.lang-hi .mcard-slot-badge,
+.mcard.lang-hi .mcard-venue-lbl,
+.mcard.lang-hi .mcard-venue-name,
+.mcard.lang-hi .mcard-venue-addr,
+.mcard.lang-hi .mcard-closing,
+.mcard.lang-hi .mcard-contact,
+.mcard.lang-hi .mcard-credit,
+.mcard.lang-hi .mcard-credit b{
+  font-family:var(--font-hindi) !important;
+  letter-spacing:0 !important;text-transform:none !important;
+}
+.mcard.lang-hi .mcard-person{font-size:29px;line-height:1.3}
+.mcard.lang-hi .mcard-invite-lead{font-size:11.5px;line-height:1.55}
+.mcard.lang-hi .mcard-closing{font-size:15px;line-height:1.45}
 
 /* ---------- confetti & toast ---------- */
 #confettiCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:150;pointer-events:none}
@@ -797,6 +1078,14 @@ footer .credit a:hover,footer .foot-contact a:hover{opacity:.75}
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
 
   <!-- Hanging Islamic Lantern (Fanoos) Symbol -->
   <symbol id="i-fanoos" viewBox="0 0 50 120">
@@ -923,6 +1212,7 @@ footer .credit a:hover,footer .foot-contact a:hover{opacity:.75}
 
   <button type="button" class="fab" id="autoscroll" aria-label="Resume auto scroll"><svg class="ic"><use href="#i-play"/></svg></button>
   <button type="button" class="fab" id="sound" aria-label="Toggle music"><svg class="ic"><use href="#i-mute"/></svg></button>
+  <button type="button" class="fab" id="downloadPngFab" aria-label="Download mobile invitation card as PNG" title="Download Card (PNG)"><svg class="ic"><use href="#i-image"/></svg></button>
 
   <button type="button" class="pwa-install" id="pwaInstallBtn" hidden aria-label="Install Invitation App">
     <svg class="ic" style="width:13px;height:13px"><use href="#i-download"/></svg>
@@ -1080,10 +1370,14 @@ We are honored to welcome you to the Nikah ceremony of</p>
         <div class="heart-burst" id="heartBurst" aria-hidden="true"></div>
       </div>
 
-      <div>
+      <div class="action-row">
         <button type="button" class="save-date" id="saveDate">
           <svg class="ic" style="width:16px;height:16px"><use href="#i-cal"/></svg>
           <span id="saveDateText">Save the Date</span>
+        </button>
+        <button type="button" class="save-date btn-outline" id="downloadPngBtn">
+          <svg class="ic" style="width:16px;height:16px"><use href="#i-download"/></svg>
+          <span id="downloadPngText">Download Card (PNG)</span>
         </button>
       </div>
     </section>
@@ -1171,6 +1465,46 @@ We are honored to welcome you to the Nikah ceremony of</p>
           <p class="lead" id="venueAddr">Near Govt Rest House, Gwalior - Jhansi Road, Highway, Datia, Madhya Pradesh 475661</p>
         </div>
       </div>
+
+      <!-- Auto-Updating Current Weather Tool (Live Venue Weather — Datia, MP) -->
+      <div class="weather-card" id="weatherCard" aria-live="polite">
+        <div class="weather-head">
+          <span class="weather-loc">
+            <span class="weather-live-dot" aria-hidden="true"></span>
+            <span id="weatherLocLabel">Datia • Live Weather</span>
+          </span>
+          <button type="button" class="weather-refresh" id="weatherRefresh" aria-label="Refresh weather">
+            <svg class="ic" style="width:15px;height:15px"><use href="#i-refresh"/></svg>
+          </button>
+        </div>
+        <div class="weather-main">
+          <div class="weather-primary">
+            <div class="weather-icon-box" id="weatherIconBox" aria-hidden="true">
+              <svg class="ic"><use href="#i-sun"/></svg>
+            </div>
+            <div>
+              <p class="weather-temp" id="weatherTemp">--°C</p>
+              <p class="weather-desc" id="weatherDesc">Fetching current weather...</p>
+            </div>
+          </div>
+          <div class="weather-stats">
+            <div class="weather-stat">
+              <p class="weather-stat-lbl"><svg class="ic" style="width:12px;height:12px"><use href="#i-thermo"/></svg><span id="weatherFeelsLbl">Feels Like</span></p>
+              <p class="weather-stat-val" id="weatherFeels">--°C</p>
+            </div>
+            <div class="weather-stat">
+              <p class="weather-stat-lbl"><svg class="ic" style="width:12px;height:12px"><use href="#i-drop"/></svg><span id="weatherHumLbl">Humidity</span></p>
+              <p class="weather-stat-val" id="weatherHum">--%</p>
+            </div>
+            <div class="weather-stat">
+              <p class="weather-stat-lbl"><svg class="ic" style="width:12px;height:12px"><use href="#i-wind"/></svg><span id="weatherWindLbl">Wind</span></p>
+              <p class="weather-stat-val" id="weatherWind">-- km/h</p>
+            </div>
+          </div>
+        </div>
+        <p class="weather-updated" id="weatherUpdated"></p>
+      </div>
+
       <div class="map">
         <iframe title="Venue Map" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
           src="https://www.google.com/maps?q=Shubharambh+Palace,+Near+Govt+Rest+House,+Gwalior+-+Jhansi+Road,+Datia,+Madhya+Pradesh+475661&output=embed"></iframe>
@@ -1267,6 +1601,9 @@ We are honored to welcome you to the Nikah ceremony of</p>
   <div class="wm" aria-hidden="true"></div>
 </div>
 
+<!-- Offscreen Stage for Single-Page Mobile Invitation Card PNG Export -->
+<div class="mobile-card-stage" id="mobileCardStage" aria-hidden="true"></div>
+
 <!-- SAVE THE DATE EXIT POPUP -->
 <div class="modal-backdrop" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-box">
@@ -1296,7 +1633,9 @@ We are honored to welcome you to the Nikah ceremony of</p>
   /* ============ CONFIG ============ */
   const CONFIG = {
     dateISO: "2027-01-06T19:00:00+05:30",
-    mapsLink: "https://www.google.com/maps/search/?api=1&query=Shubharambh+Palace+Marriage+Garden+Gwalior+Jhansi+Road+Datia+Madhya+Pradesh+475661"
+    mapsLink: "https://www.google.com/maps/search/?api=1&query=Shubharambh+Palace+Marriage+Garden+Gwalior+Jhansi+Road+Datia+Madhya+Pradesh+475661",
+    weatherLat: 25.6701,
+    weatherLon: 78.4609
   };
 
   /* ============ TRANSLATIONS (EN / UR / HI) ============ */
@@ -1320,6 +1659,7 @@ We are honored to welcome you to the Nikah ceremony of</p>
       coupleCaption: "MashaAllah • Nikah Mubarak",
       coupleToast: "MashaAllah! May Allah bless this union ❤",
       inviteMsg: "With the blessings of Almighty Allah (SWT), Mr. Shafik Rayeen & Mrs. Satira Rayeen cordially invite you to the blessed Nikah ceremony of their beloved son Harish Rayeen with Sofiya Rayeen, beloved daughter of Mr. Azad Rayeen & Mrs. Sabra Rayeen. Your presence and Duas will make this occasion truly memorable.",
+      cardInviteLead: "With the blessings of Almighty Allah (SWT), we cordially invite you & your family to grace the blessed Nikah ceremony of",
       quranVerse: "\"And We created you in pairs.\" — Surah An-Naba (78:8)",
       scratchHeading: "Scratch to Reveal",
       scratchTitleCanvas: "Scratch me",
@@ -1329,6 +1669,27 @@ We are honored to welcome you to the Nikah ceremony of</p>
       scratchDay: "Wednesday",
       scratchTime: "7:00 PM (Night, After Maghrib)",
       saveDateText: "Save the Date",
+      downloadPngText: "Download Card (PNG)",
+      pngGenerating: "Designing your mobile invitation card PNG...",
+      pngDone: "Mobile invitation card downloaded as PNG!",
+      pngErr: "Unable to generate PNG. Please check your connection and try again.",
+      weatherLocLabel: "Datia • Live Weather",
+      weatherFeelsLbl: "Feels Like",
+      weatherHumLbl: "Humidity",
+      weatherWindLbl: "Wind",
+      weatherLoading: "Fetching current weather...",
+      weatherUnavailable: "Live weather unavailable offline",
+      weatherUpdatedPrefix: "Auto-updated at",
+      weatherCodes: {
+        clear: "Clear Sky",
+        partly: "Partly Cloudy",
+        cloudy: "Overcast",
+        fog: "Misty / Foggy",
+        drizzle: "Light Drizzle",
+        rain: "Rainy",
+        snow: "Snow",
+        storm: "Thunderstorm"
+      },
       countHeading: "Counting Down to Forever",
       lblDays: "Days",
       lblHours: "Hours",
@@ -1400,6 +1761,7 @@ We are honored to welcome you to the Nikah ceremony of</p>
       coupleCaption: "ماشاء اللہ • نکاح مبارک",
       coupleToast: "ماشاء اللہ! اللہ تعالیٰ اس جوڑے کو خوش رکھے ❤",
       inviteMsg: "اللہ تبارک و تعالیٰ کے فضل و کرم سے جناب شفیق رعین اور محترمہ سطیرہ رعین اپنے عزیز فرزند حارث رعین ہمراہ صفیہ رعین دخترِ جناب آزاد رعین اور محترمہ صابرہ رعین کی بابرکت تقریبِ نکاح میں آپ کو پرخلوص دعوت دیتے ہیں۔ آپ کی تشریف آوری اور دعاؤں سے محفل کو رونق نصیب ہوگی۔",
+      cardInviteLead: "اللہ تبارک و تعالیٰ کے فضل و کرم سے ہم آپ کو اپنے عزیزوں کی بابرکت تقریبِ نکاح میں شرکت کی پرخلوص دعوت دیتے ہیں",
       quranVerse: "\"اور ہم نے تمہیں جوڑوں کی صورت میں پیدا کیا۔\" — سورۃ النباء (78:8)",
       scratchHeading: "تاریخ دیکھنے کے لیے کھرچیں",
       scratchTitleCanvas: "یہاں کھرچیں",
@@ -1409,6 +1771,27 @@ We are honored to welcome you to the Nikah ceremony of</p>
       scratchDay: "بدھ",
       scratchTime: "رات 7:00 بجے (بعد نمازِ مغرب)",
       saveDateText: "تاریخ محفوظ کریں",
+      downloadPngText: "دعوت نامہ کارڈ ڈاؤن لوڈ کریں (PNG)",
+      pngGenerating: "موبائل دعوت نامہ کارڈ تیار کیا جا رہا ہے...",
+      pngDone: "دعوت نامہ کارڈ PNG میں ڈاؤن لوڈ ہو گیا!",
+      pngErr: "کارڈ ڈاؤن لوڈ نہیں ہو سکا، براہِ کرم دوبارہ کوشش کریں۔",
+      weatherLocLabel: "دتیا • موجودہ موسم",
+      weatherFeelsLbl: "محسوس درجہ حرارت",
+      weatherHumLbl: "نمی",
+      weatherWindLbl: "ہوا کی رفتار",
+      weatherLoading: "موجودہ موسم حاصل کیا جا رہا ہے...",
+      weatherUnavailable: "آف لائن ہونے کی وجہ سے موسم دستیاب نہیں",
+      weatherUpdatedPrefix: "خودکار تازہ کاری",
+      weatherCodes: {
+        clear: "صاف موسم",
+        partly: "جزوی ابر آلود",
+        cloudy: "ابر آلود",
+        fog: "دھند / کہرا",
+        drizzle: "ہلکی بوندا باندی",
+        rain: "بارش",
+        snow: "برف باری",
+        storm: "گرج چمک"
+      },
       countHeading: "حسین لمحات کا انتظار",
       lblDays: "دن",
       lblHours: "گھنٹے",
@@ -1480,6 +1863,7 @@ We are honored to welcome you to the Nikah ceremony of</p>
       coupleCaption: "माशाअल्लाह • निकाह मुबारक",
       coupleToast: "माशाअल्लाह! अल्लाह इस जोड़ी को हमेशा खुश रखे ❤",
       inviteMsg: "अल्लाह तबारक व तआला के फ़ज़्ल-ओ-करम से जनाब शफीक राईन व मोहतरमा सतीरा राईन अपने अज़ीज़ फ़रज़ंद हारिश राईन हमराह सोफिया राईन (दुख़्तर-ए-जनाब आज़ाद राईन व मोहतरमा साबरा राईन) की बा-बरकत तक़रीब-ए-निकाह में आपको पुरख़ुलूस दावत देते हैं। आपकी तशरीफ़ आवरी और दुआओं से महफ़िल को रौनक़ नसीब होगी।",
+      cardInviteLead: "अल्लाह तबारक व तआला के फ़ज़्ल-ओ-करम से हम आपको बा-बरकत तक़रीब-ए-निकाह में शिरकत की पुरख़ुलूस दावत देते हैं",
       quranVerse: "\"और हमने तुम्हें जोड़ों की सूरत में पैदा किया है।\" — सूरह अन-नबा (78:8)",
       scratchHeading: "तारीख़ देखने के लिए स्क्रैच करें",
       scratchTitleCanvas: "यहाँ स्क्रैच करें",
@@ -1489,6 +1873,27 @@ We are honored to welcome you to the Nikah ceremony of</p>
       scratchDay: "बुधवार",
       scratchTime: "रात 7:00 बजे (बाद नमाज़-ए-मग़रिब)",
       saveDateText: "तारीख़ महफ़ूज़ करें",
+      downloadPngText: "दावतनामा कार्ड डाउनलोड करें (PNG)",
+      pngGenerating: "मोबाइल दावतनामा कार्ड तैयार हो रहा है...",
+      pngDone: "दावतनामा कार्ड PNG में डाउनलोड हो गया!",
+      pngErr: "PNG डाउनलोड नहीं हो सका, कृपया दोबारा कोशिश करें।",
+      weatherLocLabel: "दतिया • मौजूदा मौसम",
+      weatherFeelsLbl: "महसूस तापमान",
+      weatherHumLbl: "नमी",
+      weatherWindLbl: "हवा",
+      weatherLoading: "मौजूदा मौसम लोड हो रहा है...",
+      weatherUnavailable: "ऑफ़लाइन होने के कारण लाइव मौसम उपलब्ध नहीं",
+      weatherUpdatedPrefix: "ऑटो-अपडेट",
+      weatherCodes: {
+        clear: "साफ़ मौसम",
+        partly: "हल्के बादल",
+        cloudy: "घने बादल",
+        fog: "कोहरा / धुंध",
+        drizzle: "हल्की बूंदाबांदी",
+        rain: "बारिश",
+        snow: "बर्फ़बारी",
+        storm: "गरज-चमक"
+      },
       countHeading: "हसीन लम्हात का इंतिज़ार",
       lblDays: "दिन",
       lblHours: "घंटे",
@@ -1545,6 +1950,8 @@ We are honored to welcome you to the Nikah ceremony of</p>
 
   let currentLang = "en";
   let repaintScratch = null;
+  let lastWeatherData = null;
+  let weatherFetching = false;
 
   /* ---------- hearts watermark ---------- */
   (function(){
@@ -1678,8 +2085,9 @@ We are honored to welcome you to the Nikah ceremony of</p>
     if (document.hidden){
       wasPlayingBeforeHide = playing;
       if (playing){ music.pause(); playing = false; paintSound(); }
-    } else if (wasPlayingBeforeHide && !userMuted){
-      startMusic();
+    } else {
+      if (wasPlayingBeforeHide && !userMuted) startMusic();
+      fetchCurrentWeather(false);
     }
   });
 
@@ -1704,6 +2112,7 @@ We are honored to welcome you to the Nikah ceremony of</p>
     opening.classList.add('opened', 'enter');
     document.body.classList.remove('locked');
     hideLoader();
+    fetchCurrentWeather(false);
 
     // Play opening windows/doors video ONCE (no repeat)
     if (heroVid){
@@ -1812,6 +2221,288 @@ We are honored to welcome you to the Nikah ceremony of</p>
   ['wheel','touchstart','keydown'].forEach(ev=>
     window.addEventListener(ev, nudge, {passive:true}));
 
+  /* ---------- Auto-Updating Current Weather Tool (Open-Meteo Live Weather for Datia) ---------- */
+  function mapWeatherCode(code, isDay){
+    if (code === 0) return { key: 'clear', icon: isDay ? 'i-sun' : 'i-moon' };
+    if (code === 1 || code === 2) return { key: 'partly', icon: 'i-cloud' };
+    if (code === 3) return { key: 'cloudy', icon: 'i-cloud' };
+    if (code === 45 || code === 48) return { key: 'fog', icon: 'i-cloud' };
+    if (code >= 51 && code <= 57) return { key: 'drizzle', icon: 'i-rain' };
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { key: 'rain', icon: 'i-rain' };
+    if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return { key: 'snow', icon: 'i-cloud' };
+    if (code >= 95) return { key: 'storm', icon: 'i-rain' };
+    return { key: 'clear', icon: isDay ? 'i-sun' : 'i-moon' };
+  }
+
+  function renderWeather(){
+    const t = I18N[currentLang];
+    setText('weatherLocLabel', t.weatherLocLabel);
+    setText('weatherFeelsLbl', t.weatherFeelsLbl);
+    setText('weatherHumLbl', t.weatherHumLbl);
+    setText('weatherWindLbl', t.weatherWindLbl);
+
+    if (!lastWeatherData){
+      setText('weatherDesc', navigator.onLine ? t.weatherLoading : t.weatherUnavailable);
+      return;
+    }
+
+    const mapped = mapWeatherCode(lastWeatherData.weather_code, lastWeatherData.is_day);
+    const iconBox = $('#weatherIconBox');
+    if (iconBox){
+      iconBox.innerHTML = '<svg class="ic"><use href="#' + mapped.icon + '"/></svg>';
+    }
+    setText('weatherTemp', Math.round(lastWeatherData.temperature_2m) + '°C');
+    setText('weatherDesc', t.weatherCodes[mapped.key] || t.weatherCodes.clear);
+    setText('weatherFeels', Math.round(lastWeatherData.apparent_temperature) + '°C');
+    setText('weatherHum', Math.round(lastWeatherData.relative_humidity_2m) + '%');
+    setText('weatherWind', Math.round(lastWeatherData.wind_speed_10m) + ' km/h');
+    if (lastWeatherData._fetchedAt){
+      setText('weatherUpdated', t.weatherUpdatedPrefix + ' ' + lastWeatherData._fetchedAt);
+    }
+  }
+
+  async function fetchCurrentWeather(manual){
+    if (weatherFetching) return;
+    weatherFetching = true;
+    const btn = $('#weatherRefresh');
+    if (btn) btn.classList.add('spin');
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.weatherLat +
+        '&longitude=' + CONFIG.weatherLon +
+        '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&timezone=Asia%2FKolkata&_t=' + Date.now();
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Weather API error');
+      const data = await res.json();
+      if (data && data.current){
+        lastWeatherData = data.current;
+        lastWeatherData._fetchedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        renderWeather();
+      }
+    } catch (_err){
+      if (!lastWeatherData){
+        setText('weatherDesc', I18N[currentLang].weatherUnavailable);
+      } else if (manual){
+        toast(I18N[currentLang].weatherUnavailable);
+      }
+    } finally {
+      weatherFetching = false;
+      if (btn) setTimeout(()=>btn.classList.remove('spin'), 450);
+    }
+  }
+
+  const weatherRefreshBtn = $('#weatherRefresh');
+  if (weatherRefreshBtn){
+    weatherRefreshBtn.addEventListener('click', e=>{
+      e.stopPropagation();
+      fetchCurrentWeather(true);
+    });
+  }
+  // Auto-update weather on load + every 10 minutes while open
+  fetchCurrentWeather(false);
+  setInterval(()=>{
+    if (!document.hidden && navigator.onLine) fetchCurrentWeather(false);
+  }, 600000);
+
+  /* ---------- Dedicated Single-Page Mobile Invitation Card PNG Export (1080x1920) ---------- */
+  const downloadPngBtn = $('#downloadPngBtn');
+  const downloadPngFab = $('#downloadPngFab');
+  const mobileCardStage = $('#mobileCardStage');
+  let pngExportBusy = false;
+
+  function escHtml(str){
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildCoupleDataUri(){
+    const defs = $('svg.sr defs');
+    const sym = document.getElementById('i-cute-couple');
+    if (!defs || !sym) return '';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' + defs.outerHTML + sym.innerHTML + '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function buildCornerSvg(cls){
+    return '<svg class="mcard-corner ' + cls + '" viewBox="0 0 80 80" fill="none" stroke="#b87a5e" stroke-width="1.4">' +
+      '<path d="M4 66V18C4 10.3 10.3 4 18 4h48"/>' +
+      '<path d="M10 56V22c0-6.6 5.4-12 12-12h34" stroke-opacity=".65"/>' +
+      '<path d="M16 16c6 0 11 5 11 11-6 0-11-5-11-11z" fill="#c9966b" fill-opacity=".3"/>' +
+      '<circle cx="14" cy="14" r="2.2" fill="#864e3c"/>' +
+      '</svg>';
+  }
+
+  function buildFanoosSvg(cls){
+    return '<svg class="mcard-fanoos ' + cls + '" viewBox="0 0 50 120" fill="none">' +
+      '<line x1="25" y1="0" x2="25" y2="38" stroke="#864e3c" stroke-width="1.4"/>' +
+      '<circle cx="25" cy="40" r="3" stroke="#864e3c" stroke-width="1.4"/>' +
+      '<path d="M16 52 Q25 40 34 52 Z" fill="#864e3c" opacity=".85"/>' +
+      '<path d="M14 52 H36 L39 76 L25 94 L11 76 Z" fill="#c9966b" fill-opacity=".2" stroke="#864e3c" stroke-width="1.5"/>' +
+      '<circle cx="25" cy="68" r="4" fill="#c9966b"/>' +
+      '<line x1="25" y1="94" x2="25" y2="106" stroke="#864e3c" stroke-width="1.4"/>' +
+      '<circle cx="25" cy="109" r="2.5" fill="#864e3c"/>' +
+      '</svg>';
+  }
+
+  async function downloadMobileCardPng(){
+    if (pngExportBusy) return;
+    const t = I18N[currentLang];
+    if (typeof window.html2canvas !== 'function' || !mobileCardStage){
+      toast(t.pngErr);
+      return;
+    }
+
+    pngExportBusy = true;
+    stopAuto();
+    if (downloadPngBtn) downloadPngBtn.disabled = true;
+    if (downloadPngFab) downloadPngFab.disabled = true;
+    toast(t.pngGenerating);
+
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const coupleUri = buildCoupleDataUri();
+
+      mobileCardStage.innerHTML =
+        '<div class="mcard ' + escHtml(t.cls) + '" dir="' + escHtml(t.dir) + '">' +
+          '<div class="mcard-pattern"></div>' +
+          '<div class="mcard-inner">' +
+            buildCornerSvg('tl') + buildCornerSvg('tr') + buildCornerSvg('bl') + buildCornerSvg('br') +
+            buildFanoosSvg('left') + buildFanoosSvg('right') +
+
+            '<div>' +
+              '<p class="mcard-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>' +
+              '<p class="mcard-sub">' + escHtml(t.bismillahSub) + '</p>' +
+              '<p class="mcard-salam">' + escHtml(t.salamLine) + '</p>' +
+            '</div>' +
+
+            '<div class="mcard-couple-ring">' +
+              '<img id="mcardCoupleImg" src="' + coupleUri + '" alt="" width="92" height="92">' +
+            '</div>' +
+
+            '<p class="mcard-invite-lead">' + escHtml(t.cardInviteLead) + '</p>' +
+
+            '<div class="mcard-names-block">' +
+              '<p class="mcard-person">' + escHtml(t.heroGroom) + '</p>' +
+              '<p class="mcard-parents">' + escHtml(t.groomParents) + '</p>' +
+              '<div class="mcard-amp"><i></i><span>&amp;</span><i></i></div>' +
+              '<p class="mcard-person">' + escHtml(t.heroBride) + '</p>' +
+              '<p class="mcard-parents">' + escHtml(t.brideParents) + '</p>' +
+            '</div>' +
+
+            '<div class="mcard-quran">' +
+              '<p class="mcard-quran-ar">وَخَلَقْنَاكُمْ أَزْوَاجًا</p>' +
+              '<p class="mcard-quran-tr">' + escHtml(t.quranVerse) + '</p>' +
+            '</div>' +
+
+            '<div class="mcard-date-banner">' +
+              '<p class="mcard-date-main">' + escHtml(t.tlDay) + '</p>' +
+              '<p class="mcard-date-sub">' + escHtml(t.scratchTime) + '</p>' +
+            '</div>' +
+
+            '<div style="width:100%">' +
+              '<p class="mcard-schedule-title">' + escHtml(t.tlHeading) + '</p>' +
+              '<div class="mcard-timeline">' +
+                '<div class="mcard-slot">' +
+                  '<p class="mcard-slot-time">' + escHtml(t.tlTime1) + '</p>' +
+                  '<p class="mcard-slot-name">' + escHtml(t.tlTitle1) + '</p>' +
+                '</div>' +
+                '<div class="mcard-slot featured">' +
+                  '<p class="mcard-slot-time">' + escHtml(t.tlTime2) + '</p>' +
+                  '<p class="mcard-slot-name">' + escHtml(t.tlTitle2) + '</p>' +
+                  '<span class="mcard-slot-badge">' + escHtml(t.tlBadge2) + '</span>' +
+                '</div>' +
+                '<div class="mcard-slot">' +
+                  '<p class="mcard-slot-time">' + escHtml(t.tlTime3) + '</p>' +
+                  '<p class="mcard-slot-name">' + escHtml(t.tlTitle3) + '</p>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="mcard-venue">' +
+              '<p class="mcard-venue-lbl">' + escHtml(t.venueHeading) + '</p>' +
+              '<p class="mcard-venue-name">' + escHtml(t.venueName) + '</p>' +
+              '<p class="mcard-venue-addr">' + escHtml(t.venueAddr) + '</p>' +
+            '</div>' +
+
+            '<div class="mcard-foot">' +
+              '<p class="mcard-closing">' + escHtml(t.closingBig) + '</p>' +
+              '<p class="mcard-contact">' + escHtml(t.contactLabel) + ' <span class="num">+91 7724907898</span>, <span class="num">+91 9131125300</span></p>' +
+              '<p class="mcard-credit">' + escHtml(t.creditLabel) + ' <b>' + escHtml(t.creditAuthor) + '</b></p>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      const coupleImg = document.getElementById('mcardCoupleImg');
+      if (coupleImg && !coupleImg.complete){
+        await new Promise(resolve=>{
+          coupleImg.onload = resolve;
+          coupleImg.onerror = resolve;
+          setTimeout(resolve, 1200);
+        });
+      }
+
+      const cardEl = $('.mcard', mobileCardStage);
+      const canvasOut = await window.html2canvas(cardEl, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#f7eae0',
+        logging: false,
+        width: 540,
+        height: cardEl.offsetHeight
+      });
+
+      await new Promise((resolve, reject)=>{
+        if (canvasOut.toBlob){
+          canvasOut.toBlob(blob=>{
+            if (!blob){ reject(new Error('Blob failed')); return; }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'harish-sofiya-nikah-card.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(()=>URL.revokeObjectURL(url), 4000);
+            resolve();
+          }, 'image/png');
+        } else {
+          const a = document.createElement('a');
+          a.href = canvasOut.toDataURL('image/png');
+          a.download = 'harish-sofiya-nikah-card.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          resolve();
+        }
+      });
+
+      toast(t.pngDone);
+    } catch (_err){
+      toast(t.pngErr);
+    } finally {
+      mobileCardStage.innerHTML = '';
+      pngExportBusy = false;
+      if (downloadPngBtn) downloadPngBtn.disabled = false;
+      if (downloadPngFab) downloadPngFab.disabled = false;
+    }
+  }
+
+  if (downloadPngBtn){
+    downloadPngBtn.addEventListener('click', e=>{
+      e.stopPropagation();
+      downloadMobileCardPng();
+    });
+  }
+  if (downloadPngFab){
+    downloadPngFab.addEventListener('click', e=>{
+      e.stopPropagation();
+      downloadMobileCardPng();
+    });
+  }
+
   /* ---------- language switcher (EN / UR / HI) ---------- */
   function applyLang(lang){
     currentLang = lang;
@@ -1845,6 +2536,8 @@ We are honored to welcome you to the Nikah ceremony of</p>
     setText('scratchDay', t.scratchDay);
     setText('scratchTime', t.scratchTime);
     setText('saveDateText', t.saveDateText);
+    setText('downloadPngText', t.downloadPngText);
+    if (downloadPngFab) downloadPngFab.title = t.downloadPngText;
     setText('countHeading', t.countHeading);
     setText('lblDays', t.lblDays);
     setText('lblHours', t.lblHours);
@@ -1891,6 +2584,7 @@ We are honored to welcome you to the Nikah ceremony of</p>
     setText('modalSaveBtn', t.modalSaveBtn);
     setText('modalCloseBtn', t.modalCloseBtn);
 
+    renderWeather();
     if (repaintScratch) repaintScratch(true);
   }
 
@@ -2227,7 +2921,7 @@ We are honored to welcome you to the Nikah ceremony of</p>
     if (!offlineNoteEl) return;
     offlineNoteEl.hidden = navigator.onLine;
   }
-  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('online', ()=>{ updateOnlineStatus(); fetchCurrentWeather(false); });
   window.addEventListener('offline', updateOnlineStatus);
   updateOnlineStatus();
 
